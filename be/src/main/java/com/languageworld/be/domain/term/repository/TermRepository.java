@@ -19,5 +19,4 @@ public interface TermRepository extends JpaRepository<Term, Long> {
 
     List<Term> findAllByIsActiveAndPurpose(boolean b, TermPurposeCode termPurposeCode);
 
-    List<Term> findAllByIdNotIn(List<Long> agreedTermIdList);
 }

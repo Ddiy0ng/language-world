@@ -12,6 +12,7 @@ import com.languageworld.be.domain.term.repository.TermRepository;
 import com.languageworld.be.domain.user.entity.User;
 import com.languageworld.be.domain.user.service.UserUtil;
 import com.languageworld.be.global.auth.entity.CustomPrincipal;
+import com.languageworld.be.global.auth.enumGroup.UserRoleCode;
 import com.languageworld.be.global.exception.enumGroup.CustomExceptionCode;
 import com.languageworld.be.global.exception.CustomException;
 import com.languageworld.be.global.log.CustomLogger;
@@ -86,6 +87,9 @@ public class TermService {
 
             agreedTermRepository.save(agreedTerm);
         }
+
+        // 동의 결과에 따라 권한 다시 계산(필수 약관 모두 동의 시 USER)
+        changeUserRoleAccordingToTerm(user);
     }
 
     public List<TermResponseDto> findTermList() {
@@ -99,7 +103,7 @@ public class TermService {
         return termResponseDtoList;
     }
 
-    // TODO 약관 조회: active인 서비스 이용, 개인정보 수집 약관 조회: 회원가입 시 동의해야 하는 약관 조회용
+    // 약관 조회: active인 서비스 이용, 개인정보 수집 약관 조회: 회원가입 시 동의해야 하는 약관 조회용
     @Transactional
     public TermResponseDto[] findActiveTermList() {
 
@@ -121,7 +125,10 @@ public class TermService {
                 .map(agreedTerm -> agreedTerm.getTerm().getId())
                 .toList();
 
-        List<Term> notAgreedActiveTermList = termRepository.findAllByIdNotIn(agreedTermIdList);
+        // 활성 약관 중 아직 동의하지 않은 것
+        List<Term> notAgreedActiveTermList = termRepository.findAllByIsActive(true).stream()
+                .filter(term -> !agreedTermIdList.contains(term.getId()))
+                .toList();
 
         List<TermResponseDto> notAgreedActiveTermResponseDtoList = notAgreedActiveTermList.stream()
                 .map(TermResponseDto::from)
@@ -130,7 +137,7 @@ public class TermService {
         return notAgreedActiveTermResponseDtoList;
     }
 
-    // TODO 약관 조회(USER): 동의한 약관 확인
+    // 약관 조회(USER): 동의한 약관 확인
     @Transactional
     public List<AgreedTermResponseDto> findAgreedTermList(CustomPrincipal customPrincipal) {
 
@@ -144,7 +151,7 @@ public class TermService {
         return agreedTermResponseDtoList;
     }
 
-    // TODO 약관 상태 변경(ADMIN): Active/Inactive
+    // 약관 상태 변경(ADMIN): Active/Inactive
     @Transactional
     public void activateTerm(Long termId) {
 
@@ -158,7 +165,7 @@ public class TermService {
         activeTerm.activate();
     }
 
-    // TODO 약관 동의 철회(USER)
+    // 약관 동의 철회(USER)
     @Transactional
     public void disAgreeAgreedTerm(CustomPrincipal customPrincipal, Long agreedTermId) {
 
@@ -169,5 +176,18 @@ public class TermService {
 
         // agreedTerm 동의 철회
         agreedTermRepository.delete(agreedTerm);
+
+        // 필수 약관 철회 시 SERVICE_FORBIDDEN_USER로 전환
+        User user = userUtil.getUserByUuid(customPrincipal.uuid());
+        changeUserRoleAccordingToTerm(user);
+    }
+
+    // 동의한 활성 약관 기준으로 권한 계산(관리자는 제외), 토큰의 권한은 재발급 시 반영
+    private void changeUserRoleAccordingToTerm(User user) {
+
+        if(user.getUserRole() == UserRoleCode.ADMIN)
+            return;
+
+        user.changeUserRole(termUtil.validateTermCheck(agreedTermRepository.findAllByUser_Uuid(user.getUuid())));
     }
 }
