@@ -195,6 +195,24 @@ public class ChatService {
             throw new CustomException(CustomExceptionCode.QUIT_CHATROOM_USER);
         }
 
+        quit(chatroom, chatroomUser);
+    }
+
+    // 회원 탈퇴: 참여 중인 채팅방 모두 나가기(나가기와 같은 규칙)
+    @Transactional
+    public void quitAllChatroom(UUID userUuid) {
+
+        List<ChatroomUser> chatroomUserList = chatroomUserRepository.findAllByUser_UuidAndQuitAtIsNull(userUuid);
+
+        for (ChatroomUser chatroomUser : chatroomUserList)
+            quit(chatroomUser.getChatroom(), chatroomUser);
+    }
+
+    // 나가기 처리: 마지막 사람이면 방 삭제, 아니면 quitAt 기록·방장 계승·퇴장 알림
+    private void quit(Chatroom chatroom, ChatroomUser chatroomUser) {
+
+        UUID userUuid = chatroomUser.getUser().getUuid();
+
         // 본인을 뺀, 아직 나가지 않은 인원
         long remainingSize = chatroom.getChatroomUserList().stream()
                 .filter(member -> member.getQuitAt() == null)
@@ -213,7 +231,7 @@ public class ChatService {
         // 방장이면 방장 계승
         if(chatroom.getHost().getUuid().equals(userUuid)) {
 
-            ChatroomUser newHost = chatroomUserUtil.getOldestChatroomUser(chatroomId, userUuid);
+            ChatroomUser newHost = chatroomUserUtil.getOldestChatroomUser(chatroom.getId(), userUuid);
             chatroom.changeHost(newHost.getUser());
         }
 

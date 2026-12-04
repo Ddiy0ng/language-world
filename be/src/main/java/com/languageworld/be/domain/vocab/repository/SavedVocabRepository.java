@@ -1,5 +1,6 @@
 package com.languageworld.be.domain.vocab.repository;
 
+import com.languageworld.be.domain.user.entity.User;
 import com.languageworld.be.domain.vocab.entity.SavedVocab;
 import com.languageworld.be.domain.vocab.entity.VocabMeaning;
 import org.springframework.data.domain.Pageable;
@@ -33,4 +34,6 @@ public interface SavedVocabRepository  extends JpaRepository<SavedVocab, Long> {
     Slice<SavedVocab> findSlice(@Param("uuid") UUID userUuid , @Param("learningLanguage") String learningLanguage ,@Param("keyword") String keyword, Pageable pageable, Long cursor);
 
     Optional<SavedVocab> findByUser_UuidAndVocabMeaning_Id(UUID userUuid, Long vocabMeaningId);
+
+    void deleteAllByUser(User user);
 }

@@ -1,5 +1,9 @@
 package com.languageworld.be.global.auth.service;
 
+import com.languageworld.be.domain.chat.service.ChatService;
+import com.languageworld.be.domain.game.repository.GameStateManage;
+import com.languageworld.be.domain.game.service.GameroomService;
+import com.languageworld.be.domain.vocab.repository.SavedVocabRepository;
 import com.languageworld.be.domain.language.entity.Language;
 import com.languageworld.be.domain.language.entity.Level;
 import com.languageworld.be.domain.language.service.LanguageUtil;
@@ -56,6 +60,10 @@ public class AuthService {
     private final PostRepository postRepository;
     private final CommentRepository commentRepository;
     private final LikeRepository likeRepository;
+    private final SavedVocabRepository savedVocabRepository;
+    private final ChatService chatService;
+    private final GameroomService gameroomService;
+    private final GameStateManage gameStateManage;
     private final LanguageUtil languageUtil;
     private final TermUtil termUtil;
     private final PasswordUtil passwordUtil;
@@ -262,7 +270,7 @@ public class AuthService {
         SocialAccount socialAccount = authUtil.validateUserExistForLogin(type, sub);
         User user = socialAccount.getUser();
 
-        // TODO 약관 동의 여부 확인(활성화된 약관)
+        // 약관 동의 여부 확인(활성화된 약관)
         if(user.getUserRole() != UserRoleCode.ADMIN)
             authUtil.userRoleChangeAccordingToTerm(user);
 
@@ -388,7 +396,7 @@ public class AuthService {
             throw new CustomException(CustomExceptionCode.DELETED_USER);
         }
 
-        // TODO 리프레시 토큰 삭제
+        // 리프레시 토큰 삭제
         refreshTokenRepository.findAllByUser(user).forEach(RefreshToken::removeToken);
 
         // 서비스 유저면 서비스 계정 삭제
@@ -422,23 +430,30 @@ public class AuthService {
         // 동의 약관 삭제
         agreedTermRepository.deleteAllByUser(user);
 
-        // TODO 친구 관계 삭제, 차단 관계 삭제
+        // 친구 관계 삭제, 차단 관계 삭제
         friendRepository.deleteAllByUserOrFriend(user,user);
         blockedUserRepository.deleteAllByUserOrBlockedUser(user, user);
 
-        // TODO 포스트, 좋아요, 댓글 삭제
+        // 포스트, 좋아요, 댓글 삭제
         likeRepository.deleteAllByAuthor(user);
         commentRepository.deleteAllByAuthor(user);
         postRepository.deleteAllByAuthor(user);
 
-        // TODO 채팅 내역 삭제(모든 사용자 제거 시 또는 퇴장 시)
+        // 저장 단어 삭제
+        savedVocabRepository.deleteAllByUser(user);
 
-        // TODO 게임 기록 삭제
+        // 채팅방: 참여 중인 방 모두 나가기(나가기와 같은 규칙, 마지막 사람이면 방·내역 삭제)
+        chatService.quitAllChatroom(uuid);
+
+        // 게임방: 참가 중이면 퇴장(메모리)
+        gameStateManage.findGameroomIdByUserUuid(uuid).ifPresent(gameroomId -> gameroomService.leaveGameroom(uuid, gameroomId));
+
+        // 게임 결과(game_results)는 유지: 사용자 행은 식별 정보만 지워진 채 남음
 
         // 사용자 테이블의 식별 컬럼 null 처리
         user.softDeleteUser(authUtil.calculateAgeGroup(user.getBirth()));
 
-        // TODO 유저 프로필 실제 삭제
+        // 유저 프로필 실제 삭제
         fileUtil.deleteFile(FilePurposeCode.PROFILE, profileImageUrl);
     }
 }
