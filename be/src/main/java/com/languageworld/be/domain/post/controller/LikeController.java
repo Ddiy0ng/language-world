@@ -22,7 +22,7 @@ public class LikeController {
 
     private final LikeService likeService;
 
-    // TODO 좋아요 추가
+    // 좋아요 추가
     @PostMapping("/post/{postId}")
     public ResponseEntity<ApiResponse<Void>> createLike(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                         @PathVariable Long postId) {
@@ -32,7 +32,7 @@ public class LikeController {
         return ResponseEntityUtil.success(SuccessCode.LIKE_CREATE_SUCCESS);
     }
 
-    // TODO 인증된 사용자가 좋아요 추가한 게시글 전체 조회(postId + 게시글 제목)
+    // 인증된 사용자가 좋아요 추가한 게시글 전체 조회(postId + 게시글 제목)
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<List<LikePostResponseDto>>> findAuthenticatedUserLikePostList(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                                                                     @RequestParam(required = false) Long cursor) {
@@ -42,7 +42,7 @@ public class LikeController {
         return ResponseEntityUtil.success(SuccessCode.AUTHENTICATED_USER_ALL_LIKE_FIND_SUCCESS, likePostResponseDtoList);
     }
 
-    // TODO 특정 사용자가 좋아요 추가한 게시글 전체 조회
+    // 특정 사용자가 좋아요 추가한 게시글 전체 조회
     @GetMapping("/{userUuid}")
     public ResponseEntity<ApiResponse<List<LikePostResponseDto>>> findSpecificUserLikePostList(@PathVariable UUID userUuid,
                                                                                                @RequestParam(required = false) Long cursor) {
@@ -52,7 +52,7 @@ public class LikeController {
         return ResponseEntityUtil.success(SuccessCode.SPECIFIC_USER_ALL_LIKE_FIND_SUCCESS, likePostResponseDtoList);
     }
 
-    // TODO 인증된 사용자의 해당 게시글에 대한 좋아요 여부 조회
+    // 인증된 사용자의 해당 게시글에 대한 좋아요 여부 조회
     @GetMapping("/post/{postId}")
     public ResponseEntity<ApiResponse<IsLikedResponseDto>> findIsLiked(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                                         @PathVariable Long postId) {
@@ -62,7 +62,7 @@ public class LikeController {
         return ResponseEntityUtil.success(SuccessCode.SPECIFIC_USER_ALL_LIKE_FIND_SUCCESS, isLikedResponseDtoList);
     }
 
-    // TODO 좋아요 삭제
+    // 좋아요 삭제
     @DeleteMapping("/{likeId}")
     public ResponseEntity<ApiResponse<Void>> removeLike(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                         @PathVariable Long likeId) {

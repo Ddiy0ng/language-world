@@ -21,7 +21,7 @@ public class FriendController {
 
     private final FriendService friendService;
 
-    // TODO 친구 추가
+    // 친구 추가
     @PostMapping("/{friendUuid}")
     public ResponseEntity<ApiResponse<Void>> addFriend(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                        @PathVariable UUID friendUuid) {
@@ -32,7 +32,7 @@ public class FriendController {
         return ResponseEntityUtil.success(SuccessCode.FRIEND_ADD_SUCCESS);
     }
 
-    // TODO 내가 보낸 친구 요청 및 거절 내역 조회
+    // 내가 보낸 친구 요청 및 거절 내역 조회
     @GetMapping("/sent")
     public ResponseEntity<ApiResponse<List<FriendRequestResponseDto>>> findSentFriendRequest(@AuthenticationPrincipal CustomPrincipal customPrincipal) {
 
@@ -41,7 +41,7 @@ public class FriendController {
         return ResponseEntityUtil.success(SuccessCode.SENT_FRIEND_REQUEST_FIND_SUCCESS, friendResponseDtoList);
     }
 
-    // TODO 내가 받은 친구 요청 내역 조회
+    // 내가 받은 친구 요청 내역 조회
     @GetMapping("/received")
     public ResponseEntity<ApiResponse<List<FriendRequestResponseDto>>> findReceivedFriendRequest(@AuthenticationPrincipal CustomPrincipal customPrincipal) {
 
@@ -50,7 +50,7 @@ public class FriendController {
         return ResponseEntityUtil.success(SuccessCode.RECEIVED_FRIEND_REQUEST_FIND_SUCCESS, friendResponseDtoList);
     }
 
-    // TODO 친구 조회
+    // 친구 조회
     @GetMapping
     public ResponseEntity<ApiResponse<List<FriendRequestResponseDto>>> searchFriendList(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                                                       @RequestParam(required = false) String keyword) {
@@ -60,7 +60,7 @@ public class FriendController {
         return ResponseEntityUtil.success(SuccessCode.ALL_FRIEND_FIND_SUCCESS, friendResponseDtoList);
     }
 
-    // TODO 수락
+    // 수락
     @PatchMapping("/request/{friendId}/accept")
     public ResponseEntity<ApiResponse<Void>> acceptFriendRequest(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                                  @PathVariable Long friendId) {
@@ -70,7 +70,7 @@ public class FriendController {
         return ResponseEntityUtil.success(SuccessCode.FRIEND_REQUEST_ACCEPT_SUCCESS);
     }
 
-    // TODO 거절
+    // 거절
     @PatchMapping("/request/{friendId}/reject")
     public ResponseEntity<ApiResponse<Void>> rejectFriendRequest(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                                  @PathVariable Long friendId) {
@@ -80,7 +80,7 @@ public class FriendController {
         return ResponseEntityUtil.success(SuccessCode.FRIEND_REQUEST_REJECT_SUCCESS);
     }
 
-    // TODO 친구 요청 취소
+    // 친구 요청 취소
     @DeleteMapping("/request/{friendId}")
     public ResponseEntity<ApiResponse<Void>> cancelFriendRequest(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                                  @PathVariable Long friendId) {
@@ -90,7 +90,7 @@ public class FriendController {
         return ResponseEntityUtil.success(SuccessCode.FRIEND_REQUEST_CANCEL_SUCCESS);
     }
 
-    // TODO 친구 삭제
+    // 친구 삭제
     @DeleteMapping("/{friendId}")
     public ResponseEntity<ApiResponse<Void>> removeFriend(@AuthenticationPrincipal CustomPrincipal customPrincipal, @PathVariable Long friendId) {
 

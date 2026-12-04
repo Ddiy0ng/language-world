@@ -26,7 +26,7 @@ public class CommentController {
 
     private final CommentService commentService;
 
-    // TODO 댓글 작성
+    // 댓글 작성
     @PostMapping("/post/{postId}")
     public ResponseEntity<ApiResponse<Void>> createComment(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                            @PathVariable Long postId,
@@ -37,7 +37,7 @@ public class CommentController {
         return ResponseEntityUtil.success(SuccessCode.COMMENT_CREATE_SUCCESS);
     }
 
-    // TODO 인증된 사용자가 작성한 댓글 전체 조회(postId + 게시글 제목 + 댓글 요약 + 댓글 id)
+    // 인증된 사용자가 작성한 댓글 전체 조회(postId + 게시글 제목 + 댓글 요약 + 댓글 id)
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<CommentUserCursorResponseDto>> findAuthenticatedUserCommentList(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                                                                       @RequestParam(required = false) Long cursor) {
@@ -47,7 +47,7 @@ public class CommentController {
         return ResponseEntityUtil.success(SuccessCode.AUTHENTICATED_USER_ALL_COMMENT_FIND_SUCCESS, commentUserCursorResponseDto);
     }
 
-    // TODO 특정 사용자가 작성한 댓글 전체 조회
+    // 특정 사용자가 작성한 댓글 전체 조회
     @GetMapping("/{userUuid}")
     public ResponseEntity<ApiResponse<CommentUserCursorResponseDto>> findSpecificUserCommentList(@PathVariable UUID userUuid,
                                                                                                  @RequestParam(required = false) Long cursor) {
@@ -57,7 +57,7 @@ public class CommentController {
         return ResponseEntityUtil.success(SuccessCode.SPECIFIC_USER_ALL_COMMENT_FIND_SUCCESS, commentUserCursorResponseDto);
     }
 
-    // TODO 해당 게시글 댓글 전체 조회(순수 댓글 + 댓글 단 사람 정보: 프로필 + 이름 + 댓글 id)
+    // 해당 게시글 댓글 전체 조회(순수 댓글 + 댓글 단 사람 정보: 프로필 + 이름 + 댓글 id)
     @GetMapping("/post/{postId}")
     public ResponseEntity<ApiResponse<CommentPostCursorResponseDto>> findPostCommentList(@PathVariable Long postId,
                                                                                          @RequestParam(required = false) Long cursor) {
@@ -67,7 +67,7 @@ public class CommentController {
         return ResponseEntityUtil.success(SuccessCode.POST_ALL_COMMENT_FIND_SUCCESS, commentPostCursorResponseDto);
     }
 
-    // TODO 댓글 수정
+    // 댓글 수정
     @PatchMapping("/{commentId}")
     public ResponseEntity<ApiResponse<Void>> changeComment(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                            @PathVariable Long commentId,
@@ -78,7 +78,7 @@ public class CommentController {
         return ResponseEntityUtil.success(SuccessCode.COMMENT_CHANGE_SUCCESS);
     }
 
-    // TODO 댓글 삭제
+    // 댓글 삭제
     @DeleteMapping("/{commentId}")
     public ResponseEntity<ApiResponse<Void>> removeComment(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                            @PathVariable Long commentId) {

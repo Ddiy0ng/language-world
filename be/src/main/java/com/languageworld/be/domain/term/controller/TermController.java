@@ -62,7 +62,6 @@ public class TermController {
     }
 
     // 동의 필요한 필수 약관 조회(ADMIN, USER, SERVICE_FORBIDDEN_USER)
-    // TODO 비동의한 필수 약관 조회
     @GetMapping()
     public ResponseEntity<ApiResponse<List<TermResponseDto>>> findNotAgreedActiveTermList(@AuthenticationPrincipal CustomPrincipal customPrincipal) {
 

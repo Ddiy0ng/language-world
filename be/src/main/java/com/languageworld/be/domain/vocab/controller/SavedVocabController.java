@@ -22,7 +22,7 @@ public class SavedVocabController {
 
     private final SavedVocabService savedVocabService;
 
-    // TODO 단어 저장 + 메모 저장
+    // 단어 저장 + 메모 저장
     @PostMapping
     public ResponseEntity<ApiResponse<Void>> saveSavedVocab(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                             @Valid @RequestBody SavedVocabSaveRequestDto savedVocabSaveRequestDto) {
@@ -32,7 +32,7 @@ public class SavedVocabController {
         return ResponseEntityUtil.success(SuccessCode.SAVED_VOCAB_SAVE_SUCCESS);
     }
 
-    // TODO 저장된 단어 조회(검색 지원)
+    // 저장된 단어 조회(검색 지원)
     @GetMapping
     public ResponseEntity<ApiResponse<SavedVocabCursorResponseDto>> searchSavedVocabList(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                                                          @RequestParam(required = false) String language,
@@ -44,7 +44,7 @@ public class SavedVocabController {
         return ResponseEntityUtil.success(SuccessCode.SAVED_VOCAB_SEARCH_SUCCESS, savedVocabCursorResponseDto);
     }
 
-    // TODO 단어의 메모 수정
+    // 단어의 메모 수정
     @PatchMapping("/{savedVocabId}")
     public ResponseEntity<ApiResponse<Void>> changeSavedVocabMemo(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                                   @PathVariable Long savedVocabId,
@@ -55,7 +55,7 @@ public class SavedVocabController {
         return ResponseEntityUtil.success(SuccessCode.SAVED_VOCAB_MEMO_CHANGE_SUCCESS);
     }
 
-    // TODO 저장된 단어 삭제(단건)
+    // 저장된 단어 삭제(단건)
     @DeleteMapping("/{savedVocabId}")
     public ResponseEntity<ApiResponse<Void>> removeSavedVocab(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                               @PathVariable Long savedVocabId){
@@ -65,7 +65,7 @@ public class SavedVocabController {
         return ResponseEntityUtil.success(SuccessCode.SAVED_VOCAB_DELETE_SUCCESS);
     }
 
-    // TODO 저장된 단어 여러 건 동시 삭제
+    // 저장된 단어 여러 건 동시 삭제
     @DeleteMapping
     public ResponseEntity<ApiResponse<Void>> removeSavedVocabList(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                                   @Valid @RequestBody SavedVocabDeleteRequestDto savedVocabDeleteRequestDto){

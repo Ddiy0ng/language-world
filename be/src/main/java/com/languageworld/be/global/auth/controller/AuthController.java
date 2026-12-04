@@ -58,7 +58,7 @@ public class AuthController {
     }
 
 
-    // TODO 액세스 토큰 재발급: 액세스 만료 시 리프레시 검증 후 액세스 재발급(토큰 검증, 계정 검증, 액세스 발급, 리프레시는 경우 따라 재발급, 토큰 반환), 이전 리프레시 삭제
+    // 액세스 토큰 재발급: 액세스 만료 시 리프레시 검증 후 액세스 재발급(토큰 검증, 계정 검증, 액세스 발급, 리프레시는 경우 따라 재발급, 토큰 반환), 이전 리프레시 삭제
     @PostMapping("/reissue")
     public ResponseEntity<ApiResponse<TokenReissueResponseDto>> reissueToken(@Valid @RequestBody RefreshTokenRequestDto refreshTokenRequestDto) {
 
@@ -67,7 +67,7 @@ public class AuthController {
         return ResponseEntityUtil.success(SuccessCode.TOKEN_REISSUE_SUCCESS, tokenReissueResponseDto);
     }
 
-    // TODO 로그아웃: 리프레시 삭제
+    // 로그아웃: 리프레시 삭제
     @DeleteMapping("/logout")
     public ResponseEntity<ApiResponse<Void>> logout(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                     @Valid @RequestBody RefreshTokenRequestDto refreshTokenRequestDto) {
@@ -78,7 +78,7 @@ public class AuthController {
     }
 
 
-    // TODO 회원탈퇴: user의 식별정보 null, 참조 객체 삭제(account, agreedTerm 등), 모든 액세스, 리프레시 삭제
+    // 회원탈퇴: user의 식별정보 null, 참조 객체 삭제(account, agreedTerm 등), 모든 액세스, 리프레시 삭제
     @DeleteMapping("/me")
     public ResponseEntity<ApiResponse<Void>> removeUser(@AuthenticationPrincipal CustomPrincipal customPrincipal) {
 

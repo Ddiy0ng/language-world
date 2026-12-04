@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @Builder
 public record CommentUserResponseDto(
 
-        // TODO 인증된 사용자가 작성한 댓글 전체 조회(postId + 게시글 제목 + 댓글 + 댓글 id)
+        // 인증된 사용자가 작성한 댓글 전체 조회(postId + 게시글 제목 + 댓글 + 댓글 id)
         UserSummaryResponseDto userSummaryResponseDto,
         PostResponseDto postResponseDto,
         Long commentId,
