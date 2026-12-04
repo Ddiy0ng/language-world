@@ -1,5 +1,6 @@
 package com.languageworld.be.domain.post.service;
 
+import com.languageworld.be.domain.user.service.BlockedUserUtil;
 import com.languageworld.be.domain.post.dto.request.PostCreateRequestDto;
 import com.languageworld.be.domain.post.dto.request.PostImageStatusOrderDto;
 import com.languageworld.be.domain.post.dto.request.PostUpdateRequestDto;
@@ -39,6 +40,7 @@ public class PostService {
     private final UserUtil userUtil;
     private final FileUtil fileUtil;
     private final PostUtil postUtil;
+    private final BlockedUserUtil blockedUserUtil;
 
 
     private final int SIZE = 20;
@@ -125,6 +127,9 @@ public class PostService {
     @Transactional
     public PostSummaryCursorResponseDto findSpecificUserAllPost(CustomPrincipal customPrincipal, UUID authorUuid, PostTypeCode postTypeCode, String keyword, Long cursor) {
 
+        // 차단 관계면 작성 글 목록 조회 불가
+        blockedUserUtil.blockedEachOtherCheck(customPrincipal.uuid(), authorUuid);
+
         Slice<Post> postSlice = findPost(authorUuid, postTypeCode, keyword, cursor);
 
         List<PostSummaryResponseDto> postSummaryResponseDtoList = postSlice.getContent().stream()
@@ -146,7 +151,8 @@ public class PostService {
     @Transactional
     public PostSummaryCursorResponseDto searchPost(CustomPrincipal customPrincipal, PostTypeCode postTypeCode, String keyword, Long cursor) {
 
-        Slice<Post> postSlice = findPost(null, postTypeCode, keyword, cursor);
+        // 차단 관계인 사용자의 글은 제외
+        Slice<Post> postSlice = findAllPostExceptBlocked(customPrincipal.uuid(), postTypeCode, keyword, cursor);
 
         List<PostSummaryResponseDto> postSummaryResponseDtoList = postSlice.getContent().stream()
                 .map(post -> PostSummaryResponseDto.from(
@@ -171,6 +177,9 @@ public class PostService {
         UUID userUuid = customPrincipal.uuid();
 
         Post post = postUtil.getPostByPostId(userUuid, postId);
+
+        // 차단 관계인 사용자의 글이면 조회 불가
+        blockedUserUtil.blockedEachOtherCheck(userUuid, post.getAuthor().getUuid());
 
         return PostDetailResponseDto.from(post, post.getCommentList().size(), post.getLikeList().size());
     }
@@ -390,20 +399,22 @@ public class PostService {
     }
 
     @Transactional
+    // 전체 게시글(특정 사용자x): 조회하는 사람과 차단 관계인 사용자의 글 제외
+    private Slice<Post> findAllPostExceptBlocked(UUID viewerUuid, PostTypeCode postTypeCode, String keyword, Long cursor) {
+
+        Pageable pageable = PageRequest.of(0, SIZE);
+
+        if(cursor == null)
+            return postRepository.findFirstSliceExceptBlocked(viewerUuid, postTypeCode, keyword, pageable);
+
+        return postRepository.findNextSliceExceptBlocked(viewerUuid, postTypeCode, keyword, pageable, cursor);
+    }
+
+    // 특정 사용자의 게시글
     private Slice<Post> findPost(UUID userUuid, PostTypeCode postTypeCode, String keyword, Long cursor) {
 
         Pageable pageable = PageRequest.of(0, SIZE);
         Slice<Post> postSlice;
-
-        // 특정 사용자x
-        if(userUuid == null) {
-            if(cursor == null)
-                postSlice = postRepository.findFirstSlice(postTypeCode, keyword, pageable);
-            else
-                postSlice = postRepository.findNextSlice(postTypeCode, keyword, pageable, cursor);
-
-            return postSlice;
-        }
 
         // 첫 조회: 커서x, 커서 있으면 커서 기준 조회
         if(cursor == null)

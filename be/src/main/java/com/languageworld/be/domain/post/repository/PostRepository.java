@@ -31,10 +31,16 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                         OR LOWER(post.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
                         OR LOWER(post.contentText) LIKE LOWER(CONCAT('%', :keyword, '%'))
                     )
+                    AND NOT EXISTS (
+                        SELECT blockedUser.id
+                        FROM BlockedUser blockedUser
+                        WHERE (blockedUser.user.uuid = :viewerUuid AND blockedUser.blockedUser = post.author)
+                            OR (blockedUser.blockedUser.uuid = :viewerUuid AND blockedUser.user = post.author)
+                    )
                 ORDER BY post.id DESC
             """
     )
-    Slice<Post> findFirstSlice(@Param("type") PostTypeCode postTypeCode, String keyword, Pageable pageable);
+    Slice<Post> findFirstSliceExceptBlocked(@Param("viewerUuid") UUID viewerUuid, @Param("type") PostTypeCode postTypeCode, String keyword, Pageable pageable);
 
     @Query(
             """
@@ -69,10 +75,16 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                         OR LOWER(post.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
                         OR LOWER(post.contentText) LIKE LOWER(CONCAT('%', :keyword, '%'))
                     )
+                    AND NOT EXISTS (
+                        SELECT blockedUser.id
+                        FROM BlockedUser blockedUser
+                        WHERE (blockedUser.user.uuid = :viewerUuid AND blockedUser.blockedUser = post.author)
+                            OR (blockedUser.blockedUser.uuid = :viewerUuid AND blockedUser.user = post.author)
+                    )
                 ORDER BY post.id DESC
             """
     )
-    Slice<Post> findNextSlice(@Param("type") PostTypeCode postTypeCode, String keyword, Pageable pageable, Long cursor);
+    Slice<Post> findNextSliceExceptBlocked(@Param("viewerUuid") UUID viewerUuid, @Param("type") PostTypeCode postTypeCode, String keyword, Pageable pageable, Long cursor);
 
     @Query(
             """

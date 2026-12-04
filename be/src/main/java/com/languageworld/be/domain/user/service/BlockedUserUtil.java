@@ -1,5 +1,7 @@
 package com.languageworld.be.domain.user.service;
 
+import java.util.Set;
+import java.util.stream.Collectors;
 import com.languageworld.be.domain.user.entity.BlockedUser;
 import com.languageworld.be.domain.user.repository.BlockedUserRepository;
 import com.languageworld.be.global.exception.enumGroup.CustomExceptionCode;
@@ -57,6 +59,14 @@ public class BlockedUserUtil {
 
             throw new CustomException(CustomExceptionCode.REQUEST_FORBIDDEN_FOR_BLOCKED_USER);
         }
+    }
+
+    // 나와 차단 관계인 사용자(내가 차단 + 나를 차단)의 uuid
+    public Set<UUID> getBlockedEachOtherUuidSet(UUID userUuid) {
+
+        return blockedUserRepository.findAllBlockedEachOther(userUuid).stream()
+                .map(blockedUser -> blockedUser.getUser().getUuid().equals(userUuid) ? blockedUser.getBlockedUser().getUuid() : blockedUser.getUser().getUuid())
+                .collect(Collectors.toSet());
     }
 
     // 둘 중 누구라도 상대를 차단했으면 예외

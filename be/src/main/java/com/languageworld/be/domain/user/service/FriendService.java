@@ -1,5 +1,6 @@
 package com.languageworld.be.domain.user.service;
 
+import java.util.Set;
 import com.languageworld.be.domain.user.dto.response.FriendRequestResponseDto;
 import com.languageworld.be.domain.user.entity.Friend;
 import com.languageworld.be.domain.user.entity.User;
@@ -67,7 +68,7 @@ public class FriendService {
             throw new CustomException(CustomExceptionCode.ALREADY_FRIEND);
         }
 
-        // TODO 차단 여부 확인
+        // 차단 여부 확인
         blockedUserUtil.blockedEachOtherCheck(userUuid, friendUuid);
 
         // 추가
@@ -83,7 +84,11 @@ public class FriendService {
         List<FriendStatusCode> friendStatusCodeList= List.of(FriendStatusCode.REQUESTED, FriendStatusCode.REJECTED);
         List<Friend> sentFriendRequestList = friendRepository.findAllSentFriendRequest(uuid, friendStatusCodeList);
 
+        // 차단 관계인 사용자는 숨김(관계는 유지)
+        Set<UUID> blockedUuidSet = blockedUserUtil.getBlockedEachOtherUuidSet(uuid);
+
         return sentFriendRequestList.stream()
+                .filter(friend -> !blockedUuidSet.contains(getOpponentUuid(friend, uuid)))
                 .map(FriendRequestResponseDto::fromSent)
                 .toList();
     }
@@ -94,7 +99,11 @@ public class FriendService {
         UUID uuid = customPrincipal.uuid();
         List<Friend> sentFriendRequestList = friendRepository.findAllReceivedFriendRequest(uuid, FriendStatusCode.REQUESTED);
 
+        // 차단 관계인 사용자는 숨김(관계는 유지)
+        Set<UUID> blockedUuidSet = blockedUserUtil.getBlockedEachOtherUuidSet(uuid);
+
         return sentFriendRequestList.stream()
+                .filter(friend -> !blockedUuidSet.contains(getOpponentUuid(friend, uuid)))
                 .map(FriendRequestResponseDto::fromReceived)
                 .toList();
     }
@@ -102,13 +111,15 @@ public class FriendService {
     @Transactional
     public List<FriendRequestResponseDto> searchFriendList(CustomPrincipal customPrincipal, String keyword) {
 
-        // TODO 차단된 유저는 조회할 수 없도록
-
         // Friend 테이블의 customPrincipal id,  friendStatus: ACCEPTED 기준 검색
         UUID uuid = customPrincipal.uuid();
         List<Friend> friendList = friendRepository.findAllFriendUsers(customPrincipal.uuid(), keyword, FriendStatusCode.ACCEPTED);
 
+        // 차단 관계인 사용자는 숨김(관계는 유지, 차단 해제 시 다시 보임)
+        Set<UUID> blockedUuidSet = blockedUserUtil.getBlockedEachOtherUuidSet(uuid);
+
         return friendList.stream()
+                .filter(friend -> !blockedUuidSet.contains(getOpponentUuid(friend, uuid)))
                 .map(friend -> FriendRequestResponseDto.from(uuid, friend))
                 .toList();
     }
@@ -124,7 +135,16 @@ public class FriendService {
         // 요청 상태인지 확인
         friendUtil.validateFriendStatus(friend, uuid);
 
+        // 차단 관계면 수락 불가(목록에서도 숨겨짐)
+        blockedUserUtil.blockedEachOtherCheck(uuid, friend.getUser().getUuid());
+
         friend.acceptFriendRequest();
+    }
+
+    // 친구 관계에서 내가 아닌 쪽의 uuid
+    private UUID getOpponentUuid(Friend friend, UUID uuid) {
+
+        return friend.getUser().getUuid().equals(uuid) ? friend.getFriend().getUuid() : friend.getUser().getUuid();
     }
 
     @Transactional

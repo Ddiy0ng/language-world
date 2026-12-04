@@ -38,6 +38,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordUtil passwordUtil;
     private final FileUtil fileUtil;
+    private final BlockedUserUtil blockedUserUtil;
 
     @Transactional
     public UserInfoResponseDto findUserInfo(UUID uuid) {
@@ -45,6 +46,15 @@ public class UserService {
         User user = userUtil.getUserByUuid(uuid);
 
         return UserInfoResponseDto.from(user);
+    }
+
+    // 다른 사용자 프로필 상세: 차단 관계면 조회 불가
+    @Transactional
+    public UserInfoResponseDto findOtherUserInfo(CustomPrincipal customPrincipal, UUID userUuid) {
+
+        blockedUserUtil.blockedEachOtherCheck(customPrincipal.uuid(), userUuid);
+
+        return findUserInfo(userUuid);
     }
 
     @Transactional
