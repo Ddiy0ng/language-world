@@ -25,6 +25,8 @@ public class GameState {
      **/
     private final Long gameroomId;
 
+    private final String title;
+
     private final int maxPlayerSize;
 
     private final int roundSize;
@@ -119,6 +121,7 @@ public class GameState {
         List<Long> quizIdPool = new ArrayList<>(quizIdList);
         return GameState.builder()
                 .gameroomId(gameroomId)
+                .title(gameroomCreateRequestDto.title())
                 .maxPlayerSize(gameroomCreateRequestDto.maxPlayerSize())
                 .roundSize(gameroomCreateRequestDto.roundSize())
                 .roundTime(gameroomCreateRequestDto.roundTime())

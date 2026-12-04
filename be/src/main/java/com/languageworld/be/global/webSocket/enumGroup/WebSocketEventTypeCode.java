@@ -16,6 +16,7 @@ public enum WebSocketEventTypeCode {
     GAME_ENDED,
     KICK_VOTE_STARTED,
     KICK_VOTE_ENDED,
+    KICKED,
 
     // 게임방 목록(/sub/gameroomList)
     GAMEROOM_UPDATED,

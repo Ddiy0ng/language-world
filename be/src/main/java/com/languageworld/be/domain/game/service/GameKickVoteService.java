@@ -14,11 +14,11 @@ import com.languageworld.be.global.log.enumGroup.LogEventReasonCode;
 import com.languageworld.be.global.response.enumGroup.SuccessCode;
 import com.languageworld.be.global.webSocket.dto.WebSocketEventResponseDto;
 import com.languageworld.be.global.webSocket.enumGroup.WebSocketEventTypeCode;
-import com.languageworld.be.global.webSocket.enumGroup.WebSocketPurposeCode;
 import com.languageworld.be.global.webSocket.service.WebSocketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -87,7 +87,8 @@ public class GameKickVoteService {
         UUID kickVoteUuid = gameState.startKickVote(targetUuid, hostUuid);
         String targetName = gameState.getParticipantMap().get(targetUuid).getName();
 
-        sendToGameroom(gameroomId, WebSocketEventTypeCode.KICK_VOTE_STARTED, WebSocketKickVoteStartResponseDto.of(gameState, targetName));
+        webSocketService.sendToGameUsersExcept(gameroomId, List.copyOf(gameState.getParticipantMap().keySet()), targetUuid,
+                WebSocketEventResponseDto.from(WebSocketEventTypeCode.KICK_VOTE_STARTED, WebSocketKickVoteStartResponseDto.of(gameState, targetName)));
 
         CustomLogger.info(
                 LogEventCode.GAME,
@@ -182,9 +183,5 @@ public class GameKickVoteService {
         gameStateManage.findOptionalGameState(gameroomId)
                 .filter(gameState -> kickVoteUuid.equals(gameState.getKickVoteUuid()))
                 .ifPresent(gameState -> gameroomService.endKickVote(gameState, gameState.isKickPassed()));
-    }
-
-    private void sendToGameroom(Long gameroomId, WebSocketEventTypeCode webSocketEventTypeCode, Object data) {
-        webSocketService.sendToRoom(WebSocketPurposeCode.GAME, gameroomId, WebSocketEventResponseDto.from(webSocketEventTypeCode, data));
     }
 }

@@ -7,6 +7,9 @@ import jakarta.validation.constraints.Size;
 
 public record GameroomCreateRequestDto(
 
+        @Size(max=30)
+        String title,
+
         @Min(2)
         @Max(8)
         int maxPlayerSize,

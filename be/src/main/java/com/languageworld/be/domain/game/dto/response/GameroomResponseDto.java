@@ -8,6 +8,7 @@ import lombok.Builder;
 public record GameroomResponseDto(
 
         Long gameroomId,
+        String title,
         String hostName,
         String learningLanguage,
         String level,
@@ -22,6 +23,7 @@ public record GameroomResponseDto(
 
         return GameroomResponseDto.builder()
                 .gameroomId(gameState.getGameroomId())
+                .title(gameState.getTitle())
                 .hostName(gameState.getHostName())
                 .learningLanguage(gameState.getLearningLanguageType())
                 .level(gameState.getLevelName())

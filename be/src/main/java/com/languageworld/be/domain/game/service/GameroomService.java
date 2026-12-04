@@ -2,11 +2,7 @@ package com.languageworld.be.domain.game.service;
 
 import com.languageworld.be.domain.game.dto.request.GameroomCreateRequestDto;
 import com.languageworld.be.domain.game.dto.request.GameroomEnterRequestDto;
-import com.languageworld.be.domain.game.dto.response.GameroomCreateResponseDto;
-import com.languageworld.be.domain.game.dto.response.GameroomEnterResponseDto;
-import com.languageworld.be.domain.game.dto.response.GameroomResponseDto;
-import com.languageworld.be.domain.game.dto.response.WebSocketKickVoteEndResponseDto;
-import com.languageworld.be.domain.game.dto.response.WebSocketGameroomMemberResponseDto;
+import com.languageworld.be.domain.game.dto.response.*;
 import com.languageworld.be.domain.game.entity.GameState;
 import com.languageworld.be.domain.game.entity.Participant;
 import com.languageworld.be.domain.game.repository.GameStateManage;
@@ -285,10 +281,10 @@ public class GameroomService {
         Long gameroomId = gameState.getGameroomId();
         UUID targetUuid = gameState.getKickVoteTargetUuid();
 
-        webSocketService.sendToRoom(WebSocketPurposeCode.GAME, gameroomId,
+        webSocketService.sendToGameUsersExcept(gameroomId, List.copyOf(gameState.getParticipantMap().keySet()), targetUuid,
                 WebSocketEventResponseDto.from(WebSocketEventTypeCode.KICK_VOTE_ENDED, WebSocketKickVoteEndResponseDto.of(gameState, kicked)));
-        gameState.clearKickVote();
 
+        gameState.clearKickVote();
         if(!kicked)
             return;
 
@@ -297,6 +293,9 @@ public class GameroomService {
 
         if(!gameState.contains(targetUuid))
             return;
+
+        webSocketService.sendToGameUser(gameroomId, targetUuid,
+                WebSocketEventResponseDto.from(WebSocketEventTypeCode.KICKED, WebSocketPersonalNoticeResponseDto.from("추방 투표로 게임방에서 퇴장되었습니다.")));
 
         leaveGameroom(targetUuid, gameroomId);
 

@@ -9,7 +9,7 @@ import java.util.UUID;
 public record WebSocketRoundStartResponseDto(
 
         int round,
-        UUID drawerUuid,      // 내 uuid와 같으면 GET /gamerooms/{id}/quiz 로 단어 확인
+        UUID drawerUuid,      // 그리는 사람: 단어는 개인 경로 /sub/gameroomId/{id}/userUuid/{uuid}의 DRAWER_QUIZ로 받음
         int roundTime
 ) {
     public static WebSocketRoundStartResponseDto from(GameState gameState) {

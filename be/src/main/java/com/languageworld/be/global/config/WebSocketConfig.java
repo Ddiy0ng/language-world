@@ -37,7 +37,6 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         registry.setApplicationDestinationPrefixes("/pub");
         // 보낸 순서대로 구독자에게 전달
         registry.setPreservePublishOrder(true);
-        registry.setUserDestinationPrefix("/user");
     }
 
     @Override

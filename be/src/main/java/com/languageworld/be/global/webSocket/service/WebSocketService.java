@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.UUID;
 
 @Component
@@ -46,6 +47,14 @@ public class WebSocketService {
     // 게임방 목록 구독자 전체: /sub/gameroomList
     public void sendToGameroomList(WebSocketEventResponseDto<?> webSocketEventResponseDto) {
         simpMessagingTemplate.convertAndSend(WebSocketUtil.GAMEROOM_LIST_SUB_DESTINATION, webSocketEventResponseDto);
+    }
+
+    public void sendToGameUsersExcept(Long gameroomId, List<UUID> userUuidList, UUID exceptUuid, WebSocketEventResponseDto<?> webSocketEventResponseDto) {
+        for (UUID userUuid : userUuidList) {
+            if (userUuid.equals(exceptUuid))
+                continue;
+            sendToGameUser(gameroomId, userUuid, webSocketEventResponseDto);
+        }
     }
 
     public void sendToGameUser(Long gameroomId, UUID userUuid, WebSocketEventResponseDto<?> webSocketEventResponseDto) {
