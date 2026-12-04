@@ -9,6 +9,10 @@ import java.util.UUID;
 @Builder
 public record GameroomEnterResponseDto(
 
+        String title,
+        String learningLanguage,
+        String level,
+        int maxPlayerSize,
         UUID hostUuid,
         List<GameParticipantResponseDto> participantList,   // 입장 순서
         int roundSize,
@@ -25,6 +29,10 @@ public record GameroomEnterResponseDto(
     public static GameroomEnterResponseDto from(GameState gameState) {
 
         return GameroomEnterResponseDto.builder()
+                .title(gameState.getTitle())
+                .learningLanguage(gameState.getLearningLanguageType())
+                .level(gameState.getLevelName())
+                .maxPlayerSize(gameState.getMaxPlayerSize())
                 .hostUuid(gameState.getHostUuid())
                 .participantList(gameState.getParticipantMap().values().stream()
                         .map(GameParticipantResponseDto::from)
