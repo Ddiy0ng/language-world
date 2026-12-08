@@ -159,7 +159,9 @@ public enum LogEventReasonCode {
     ALREADY_KICK_VOTED("이미 추방 투표에 참여했습니다."),
     GAME_WEBSOCKET_NOT_CONNECTED("실시간 연결 없이 게임방에 들어오려 했습니다."),
     GAME_RESULT_SAVE_FAILED("게임 기록 저장 중 문제가 발생했습니다."),
-    KICKED_GAMEROOM_USER("추방된 게임방에 다시 들어오려 했습니다.");
+    KICKED_GAMEROOM_USER("추방된 게임방에 다시 들어오려 했습니다."),
+    GAME_RESULT_NOT_FOUND("게임 기록을 찾을 수 없습니다."),
+    NOT_GAME_MATCH_PARTICIPANT("결과가 없는 사용자가 게임 기록 상세를 조회하려 했습니다.");
 
     private final String message;
 }
