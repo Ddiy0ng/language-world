@@ -332,6 +332,14 @@ public enum SuccessCode {
             HttpStatus.OK,
             "WEBSOCKET_200",
             "실시간 연결의 인증을 갱신했습니다."),
+    GAME_RESULT_LIST_FIND_SUCCESS(
+            HttpStatus.OK,
+            "GAME_200",
+            "게임 전적 조회에 성공했습니다."),
+    GAME_MATCH_DETAIL_FIND_SUCCESS(
+            HttpStatus.OK,
+            "GAME_200",
+            "게임 기록 상세 조회에 성공했습니다."),
     ;
 
     private final HttpStatus httpStatus;

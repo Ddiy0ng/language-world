@@ -415,6 +415,14 @@ public enum CustomExceptionCode {
             HttpStatus.FORBIDDEN,
             "GAME_403",
             "추방된 게임방에는 다시 들어갈 수 없습니다."),
+    GAME_RESULT_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "GAME_404",
+            "게임 기록을 찾을 수 없습니다."),
+    NOT_GAME_MATCH_PARTICIPANT(
+            HttpStatus.FORBIDDEN,
+            "GAME_403",
+            "참가한 게임의 기록만 볼 수 있습니다."),
 
     ;
 
