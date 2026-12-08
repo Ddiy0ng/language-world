@@ -29,10 +29,6 @@ public class GameroomQuiz extends CreatableEntity {
     @Column(name = "round_number", nullable = false)
     private int roundNumber;
 
-    @Builder.Default
-    @Column(name = "is_revealed", nullable = false)
-    private boolean isRevealed = false;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vocab_meaning_id", nullable = false)
     private VocabMeaning vocabMeaning;

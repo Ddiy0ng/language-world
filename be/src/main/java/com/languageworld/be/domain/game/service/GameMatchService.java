@@ -161,6 +161,11 @@ public class GameMatchService {
             return;
 
         GameState gameState = optionalGameState.get();
+        if(gameState.isRoundInProgress()) {
+            gameState.answered();
+            sendToGameroom(gameroomId, WebSocketEventTypeCode.ROUND_SKIPPED, WebSocketRoundEndResponseDto.from(gameState));
+        }
+
         UUID matchUuid = gameState.getMatchUuid();
 
         // 순위는 한 번만 계산해 저장과 알림에 같이 씀
