@@ -61,6 +61,7 @@ public enum LogEventReasonCode {
 
     // TERM
     TERM_NOT_FOUND("약관을 찾을 수 없습니다."),
+    INACTIVE_TERM("활성화되지 않은 약관입니다."),
     AGREED_TERM_NOT_FOUND("동의한 약관을 찾을 수 업습니다."),
     TERM_ALREADY_EXIST("이미 등록된 약관입니다."),
     NOT_AGREED_TERM_OWNER("본인이 동의한 약관이 아닙니다."),

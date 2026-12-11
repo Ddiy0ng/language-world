@@ -129,6 +129,10 @@ public enum CustomExceptionCode {
             HttpStatus.NOT_FOUND,
             "TERM_404",
             "약관을 찾을 수 없습니다."),
+    INACTIVE_TERM(
+            HttpStatus.BAD_REQUEST,
+            "TERM_400",
+            "활성화되지 않은 약관입니다."),
     AGREED_TERM_NOT_FOUND(
             HttpStatus.NOT_FOUND,
             "TERM_404",
@@ -141,10 +145,6 @@ public enum CustomExceptionCode {
             HttpStatus.UNAUTHORIZED,
             "TERM_401",
             "본인이 동의한 약관이 아닙니다."),
-    REQUIRED_TERM_NOT_AGREED(
-            HttpStatus.BAD_REQUEST,
-            "TERM_400",
-            "활성화되지 않은 약관입니다."),
     UNMATCHED_TERM_PURPOSE(
             HttpStatus.BAD_REQUEST,
             "TERM_400",
@@ -347,10 +347,6 @@ public enum CustomExceptionCode {
             HttpStatus.CONFLICT,
             "GAME_409",
             "게임방 인원이 가득 찼습니다."),
-    GAME_ALREADY_STARTED(
-            HttpStatus.CONFLICT,
-            "GAME_409",
-            "이미 게임이 진행 중입니다."),
     ALREADY_IN_GAMEROOM(
             HttpStatus.CONFLICT,
             "GAME_409",
@@ -363,10 +359,6 @@ public enum CustomExceptionCode {
             HttpStatus.FORBIDDEN,
             "GAME_403",
             "방장만 할 수 있습니다."),
-    NOT_ENOUGH_GAME_PLAYER(
-            HttpStatus.BAD_REQUEST,
-            "GAME_400",
-            "게임을 시작하려면 2명 이상이 필요합니다."),
     NOT_ENOUGH_GAME_QUIZ(
             HttpStatus.BAD_REQUEST,
             "GAME_400",

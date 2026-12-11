@@ -119,8 +119,10 @@ public class AuthService {
         }
 
         Term serviceUseTerm = termUtil.getTermById(serviceSignupRequestDto.serviceUseTermId());
+        termUtil.termActiveCheck(serviceUseTerm);
         termUtil.termPurposeCheck(serviceUseTerm, TermPurposeCode.SERVICE_USE);
         Term personalInfoUseTerm = termUtil.getTermById(serviceSignupRequestDto.personalInfoUseTermId());
+        termUtil.termActiveCheck(personalInfoUseTerm);
         termUtil.termPurposeCheck(personalInfoUseTerm, TermPurposeCode.PERSONAL_INFO_USE);
 
         // 회원가입: user + account + term
@@ -234,8 +236,10 @@ public class AuthService {
         }
 
         Term serviceUseTerm = termUtil.getTermById(socialSignupRequestDto.serviceUseTermId());
+        termUtil.termActiveCheck(serviceUseTerm);
         termUtil.termPurposeCheck(serviceUseTerm, TermPurposeCode.SERVICE_USE);
         Term personalInfoUseTerm = termUtil.getTermById(socialSignupRequestDto.personalInfoUseTermId());
+        termUtil.termActiveCheck(personalInfoUseTerm);
         termUtil.termPurposeCheck(personalInfoUseTerm, TermPurposeCode.PERSONAL_INFO_USE);
 
         // 회원가입

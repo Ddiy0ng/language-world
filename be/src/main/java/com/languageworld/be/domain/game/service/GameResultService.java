@@ -49,6 +49,7 @@ public class GameResultService {
         return GameResultCursorResponseDto.from(nextCursor, hasNext, gameResultResponseDtoList);
     }
 
+    @Transactional
     public GameMatchDetailResponseDto findGameMatchDetail(CustomPrincipal customPrincipal, UUID matchUuid) {
 
         UUID userUuid = customPrincipal.uuid();

@@ -1,7 +1,6 @@
 package com.languageworld.be.domain.game.dto.response;
 
 import com.languageworld.be.domain.game.entity.GameResult;
-import com.languageworld.be.domain.game.entity.GameroomQuiz;
 import lombok.Builder;
 
 import java.time.LocalDateTime;

@@ -72,19 +72,19 @@ public class TermService {
 
         if(termAgreeRequestDto.serviceTermId() != null) {
             Term serviceTerm = termUtil.getTermById(termAgreeRequestDto.serviceTermId());
+            termUtil.termActiveCheck(serviceTerm);
             termUtil.termPurposeCheck(serviceTerm, TermPurposeCode.SERVICE_USE);
 
             AgreedTerm agreedTerm = AgreedTerm.of(true, user, serviceTerm);
-
             agreedTermRepository.save(agreedTerm);
         }
 
         if(termAgreeRequestDto.personalInfoTermId() != null) {
             Term personalInfoTerm = termUtil.getTermById(termAgreeRequestDto.personalInfoTermId());
+            termUtil.termActiveCheck(personalInfoTerm);
             termUtil.termPurposeCheck(personalInfoTerm, TermPurposeCode.PERSONAL_INFO_USE);
 
             AgreedTerm agreedTerm = AgreedTerm.of(true, user, personalInfoTerm);
-
             agreedTermRepository.save(agreedTerm);
         }
 
@@ -151,7 +151,6 @@ public class TermService {
         return agreedTermResponseDtoList;
     }
 
-    // 약관 상태 변경(ADMIN): Active/Inactive
     @Transactional
     public void activateTerm(Long termId) {
 

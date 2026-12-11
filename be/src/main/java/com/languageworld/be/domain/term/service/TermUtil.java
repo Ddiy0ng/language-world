@@ -38,9 +38,24 @@ public class TermUtil {
 
             throw new CustomException(CustomExceptionCode.TERM_NOT_FOUND);
         }
-        Term term = optionalTerm.get();
 
-        return term;
+        return optionalTerm.get();
+    }
+
+    public void termActiveCheck(Term term) {
+
+        if(!term.isActive()) {
+
+            CustomLogger.warn(LogEventCode.TERM,
+                    "FAIL",
+                    LogEventReasonCode.INACTIVE_TERM,
+                    LogEventReasonCode.INACTIVE_TERM.getMessage()
+                            + " - TermId: " + term.getId(),
+                    null
+            );
+
+            throw new CustomException(CustomExceptionCode.INACTIVE_TERM);
+        }
     }
 
     public void termPurposeCheck(Term term, TermPurposeCode termPurposeCode) {
@@ -120,6 +135,7 @@ public class TermUtil {
         return term.getPurpose() == termPurposeCode;
     }
 
+    // 필수 약관 동의 여부에 따라 유저 권한 반환
     public UserRoleCode validateTermCheck(List<AgreedTerm> agreedTermList) {
 
         List<Term> activeTermList = termRepository.findAllByIsActive(true);

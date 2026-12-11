@@ -30,7 +30,6 @@ public class GameResultController {
         return ResponseEntityUtil.success(SuccessCode.GAME_RESULT_LIST_FIND_SUCCESS, gameResultCursorResponseDto);
     }
 
-    // 매치 상세: 순위표 + 출제 단어(ADMIN, USER)
     @GetMapping("/{matchUuid}")
     public ResponseEntity<ApiResponse<GameMatchDetailResponseDto>> findGameMatchDetail(@AuthenticationPrincipal CustomPrincipal customPrincipal,
                                                                                        @PathVariable UUID matchUuid) {

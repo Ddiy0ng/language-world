@@ -312,10 +312,6 @@ public enum SuccessCode {
             HttpStatus.OK,
             "GAME_200",
             "게임이 종료되었습니다."),
-    GAME_QUIZ_FIND_SUCCESS(
-            HttpStatus.OK,
-            "GAME_200",
-            "출제 단어 조회에 성공했습니다."),
     KICK_VOTE_START_SUCCESS(
             HttpStatus.OK,
             "GAME_200",
